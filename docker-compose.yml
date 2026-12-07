@@ -32,6 +32,15 @@ services:
       - "8081:8080"
     networks:
       - gestion-network
+  frontend:
+    image: gestion-projets-frontend:1.0
+    container_name: gestion-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - gestion-network
 
 volumes:
   mysql_data:

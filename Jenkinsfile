@@ -1,8 +1,10 @@
+
 pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'ranimouhibi/gestion-projets-backend'
+        BACKEND_IMAGE = 'ranimouhibi/gestion-projets-backend'
+        FRONTEND_IMAGE = 'ranimouhibi/gestion-projets-frontend'
         DOCKER_TAG = '1.0'
     }
 
@@ -23,9 +25,15 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Build Frontend') {
             steps {
-                sh 'docker build -t ${DOCKER_IMAGE}:${DOCKER_TAG} ./backend'
+                sh 'docker build -t ${FRONTEND_IMAGE}:${DOCKER_TAG} ./frontend'
+            }
+        }
+
+        stage('Build Backend Docker Image') {
+            steps {
+                sh 'docker build -t ${BACKEND_IMAGE}:${DOCKER_TAG} ./backend'
             }
         }
 
@@ -38,7 +46,10 @@ pipeline {
                 )]) {
                     sh '''
                         echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
-                        docker push ${DOCKER_IMAGE}:${DOCKER_TAG}
+
+                        docker push ${BACKEND_IMAGE}:${DOCKER_TAG}
+                        docker push ${FRONTEND_IMAGE}:${DOCKER_TAG}
+
                         docker logout
                     '''
                 }
@@ -46,3 +57,4 @@ pipeline {
         }
     }
 }
+
