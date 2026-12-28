@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -21,6 +20,20 @@ pipeline {
                 dir('backend') {
                     sh 'chmod +x mvnw'
                     sh './mvnw clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    dir('backend') {
+                        sh '''
+                            ./mvnw sonar:sonar \
+                              -Dsonar.projectKey=DevOps-AppGestionDesProjets \
+                              -Dsonar.projectName=DevOps-AppGestionDesProjets
+                        '''
+                    }
                 }
             }
         }
@@ -57,4 +70,3 @@ pipeline {
         }
     }
 }
-
