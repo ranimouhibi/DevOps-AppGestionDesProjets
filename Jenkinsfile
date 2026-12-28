@@ -10,6 +10,7 @@ pipeline {
 
     stages {
 
+        // 1. Get source code from GitHub
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -17,6 +18,7 @@ pipeline {
             }
         }
 
+        // 2. Build Spring Boot Backend
         stage('Build Backend') {
             steps {
                 dir('backend') {
@@ -26,6 +28,7 @@ pipeline {
             }
         }
 
+        // 3. Analyze code with SonarQube
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
@@ -40,18 +43,30 @@ pipeline {
             }
         }
 
+        // 4. Wait for SonarQube Quality Gate
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        // 5. Build Angular Frontend
         stage('Build Frontend') {
             steps {
                 sh 'docker build -t ${FRONTEND_IMAGE}:${DOCKER_TAG} ./frontend'
             }
         }
 
+        // 6. Build Backend Docker Image
         stage('Build Backend Docker Image') {
             steps {
                 sh 'docker build -t ${BACKEND_IMAGE}:${DOCKER_TAG} ./backend'
             }
         }
 
+        // 7. Push images to Docker Hub
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
