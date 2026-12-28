@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -8,6 +9,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -29,9 +31,9 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     dir('backend') {
                         sh '''
-                            ./mvnw sonar:sonar \
-                              -Dsonar.projectKey=DevOps-AppGestionDesProjets \
-                              -Dsonar.projectName=DevOps-AppGestionDesProjets
+                            ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                                -Dsonar.projectKey=DevOps-AppGestionDesProjets \
+                                -Dsonar.projectName=DevOps-AppGestionDesProjets
                         '''
                     }
                 }
@@ -70,3 +72,4 @@ pipeline {
         }
     }
 }
+
